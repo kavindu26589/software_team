@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Rebuilt from the job boards on every update
+work/dashboard.html
+work/DASHBOARD.md
+work/.lock/
