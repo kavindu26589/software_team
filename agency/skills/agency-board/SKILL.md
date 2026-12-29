@@ -12,7 +12,7 @@ One board per job, in `work/<job>/board.json`. The commands lock it, so agents c
 
 ## Commands
 
-Run each as `node agency/agency.mjs <command>`:
+Run each on its own from the project folder, as `node agency/agency.mjs <command>`:
 
 - `show [job]`: tasks, workers, owned files, decisions and handoffs
 - `next <job>`: tasks that can start now

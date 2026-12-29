@@ -1,7 +1,8 @@
 {
   "permissions": {
     "allow": [
-      "Bash(node agency/agency.mjs *)"
+      "Bash(node agency/agency.mjs *)",
+      "PowerShell(node agency/agency.mjs *)"
     ],
     "deny": [
       "Read(**/.env)",

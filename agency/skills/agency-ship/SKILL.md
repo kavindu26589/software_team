@@ -23,7 +23,7 @@ Repeat until every build task is done:
 1. Run `node agency/agency.mjs next <job>`. It returns only tasks that can safely run together, within the limit of 6 workers.
 2. Start one agent per task, all in the same message. Use the task's role, and give several workers of one role different names, such as `backend-engineer-1` and `backend-engineer-2`.
 3. Give each agent the brief below.
-4. When agents finish, run `node agency/agency.mjs show <job>`. Post missing updates, and settle anything blocked before continuing.
+4. When agents finish, run `node agency/agency.mjs show <job>`. Settle anything blocked before continuing. If a worker could not reach the board, post its `start` and `done` for it.
 
 ### Brief for each agent
 

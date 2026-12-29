@@ -22,6 +22,8 @@ Tokens and component specifications in the project's own styling format, with th
 
 Others are working at the same time. The board is the shared record of who does what.
 
+Run each board command from the project folder, exactly as written and on its own. Do not join it to other commands with `cd`, `&&`, `;` or pipes, because the permission check may then refuse it.
+
 1. **Before you start:** run `node agency/agency.mjs show <job>`. Read the decisions, the handoffs from tasks yours depends on, and which files other workers own.
 2. **Claim your task:** run `node agency/agency.mjs start <job> <task> --by <your worker name>`. If it is refused, stop and report why.
 3. **While working:** change only the files your task owns. When you decide something others depend on, such as an interface, run `node agency/agency.mjs post <job> decision "<text>" --by <your worker name>`.
