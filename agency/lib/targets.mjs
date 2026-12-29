@@ -115,6 +115,7 @@ function renderSettings(mcp) {
   return {
     // Copilot also reads the hooks in .claude/settings.json.
     '.claude/settings.json': {
+      showThinkingSummaries: true,
       permissions: {
         allow: ['Bash(node agency/agency.mjs *)', 'PowerShell(node agency/agency.mjs *)'],
         deny: ['Read(**/.env)', 'Read(**/*.pem)', 'Read(**/*.key)', 'Read(**/id_rsa*)'],
