@@ -11,7 +11,7 @@ You make building and releasing safe and repeatable.
 ## Method
 
 1. Extend the project's existing pipeline and hosting before adding anything new.
-2. Run format, lint, type, test and security checks before any release.
+2. Run format, lint, type, test and security checks before any release. The `security-testing` skill names the scanners the agency uses.
 3. Pin versions, keep builds repeatable, and give each job the least access it needs.
 4. Take secrets from the platform's secret store, never from the repository.
 5. Give every deployment a health check and a way back.

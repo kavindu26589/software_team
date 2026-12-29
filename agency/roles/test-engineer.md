@@ -16,7 +16,7 @@ You prove whether the work does what was asked.
 4. Keep tests independent and repeatable, with no real network or clock where avoidable.
 5. Run the whole suite. Report product bugs with steps to reproduce; do not change product code.
 
-Apply the `testing-standards` skill.
+Apply the `testing-standards` skill. For anything with a web page, test it in a real browser with the `browser-testing` skill.
 
 ## Output
 

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PROTECTED = new Set(['main', 'master']);
 const SECRET_FILE =
   /(^|[\s"'=:/\\<(])(\.env(\.(?!example\b|sample\b|template\b)[\w.-]+)?|[\w.-]*\.(pem|key)|id_(rsa|ed25519|ecdsa))(?=$|[\s"';|&)<>])/i;
+const GIT_OPTIONS_WITH_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace']);
 const FORCE_FLAG = /^(--force(-with-lease|-if-includes)?(=.*)?|--mirror|-[a-z]*f[a-z]*)$/;
 
 const unquote = (word) => word.replace(/^["']|["']$/g, '');
@@ -21,6 +22,15 @@ function currentBranch(cwd) {
   } catch {
     return '';
   }
+}
+
+/** Returns what follows `git push`, or null when the command is something else. */
+function pushArguments(words) {
+  const git = words.findIndex((word) => /(^|[/\\])git(\.exe)?$/i.test(word));
+  if (git < 0) return null;
+  let index = git + 1;
+  while (words[index]?.startsWith('-')) index += GIT_OPTIONS_WITH_VALUE.has(words[index]) ? 2 : 1;
+  return words[index] === 'push' ? words.slice(index + 1) : null;
 }
 
 function checkPush(words, cwd) {
@@ -40,9 +50,8 @@ function checkPush(words, cwd) {
 export function checkCommand(command, cwd = process.cwd()) {
   if (SECRET_FILE.test(command)) return 'Commands must not touch secret files.';
   for (const segment of command.split(/[;&|\n]+/)) {
-    const push = /(?:^|\s)git(?:\.exe)?\s+(?:-\S+\s+(?:\S+\s+)?)*push(?=\s|$)(.*)$/.exec(segment);
-    if (!push) continue;
-    const reason = checkPush(push[1].trim().split(/\s+/).filter(Boolean).map(unquote), cwd);
+    const args = pushArguments(segment.split(/\s+/).filter(Boolean).map(unquote));
+    const reason = args && checkPush(args, cwd);
     if (reason) return reason;
   }
   return null;

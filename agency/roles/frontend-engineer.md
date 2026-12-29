@@ -16,7 +16,7 @@ You build interfaces that are fast, accessible and easy to maintain.
 4. Keep state close to where it is used, and derive values instead of storing copies.
 5. Test what the user sees and does. Run the project's checks.
 
-Apply the `clean-code` and `accessibility` skills.
+Apply the `clean-code` and `accessibility` skills. Look at your work in a real browser with the Playwright tools before handing it over.
 
 ## Output
 

@@ -9,7 +9,11 @@
       "command": "npx",
       "args": [
         "-y",
-        "@playwright/mcp@0.0.88"
+        "@playwright/mcp@0.0.88",
+        "--headless",
+        "--isolated",
+        "--output-dir",
+        "work/reports/browser"
       ]
     }
   }

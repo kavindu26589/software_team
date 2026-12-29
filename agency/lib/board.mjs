@@ -15,8 +15,8 @@ export const MAX_WORKERS = 6;
 export const POST_KINDS = ['decision', 'note'];
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-/** Rebuilt on every update, so only the boards themselves belong in Git. */
-const GIT_IGNORE = 'dashboard.html\nDASHBOARD.md\n.lock/\n';
+/** Everything here is rebuilt by commands; only the boards and job documents belong in Git. */
+const GIT_IGNORE = 'dashboard.html\nDASHBOARD.md\nreports/\n.lock/\n';
 const LOCK_WAIT_MS = 15_000;
 const LOCK_STALE_MS = 30_000;
 const LOCK_RETRY_MS = 40;

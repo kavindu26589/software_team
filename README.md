@@ -45,6 +45,33 @@ The board also keeps parallel work safe:
 - A task can be claimed only once, and only after the tasks it depends on are done.
 - At most 6 agents work at once. Change `MAX_WORKERS` in `agency/lib/board.mjs` to adjust this.
 
+## Quality, testing and security tools
+
+See what is ready on your machine, and how to install the rest:
+
+```
+node agency/agency.mjs tools
+```
+
+Agents run the tools with one command each, and you can too:
+
+- `scan quality`: SonarQube analysis, quality gate and open issues, used by the code reviewer
+- `scan security`: Semgrep, Gitleaks, OSV-Scanner and Trivy, used by the security auditor
+- `scan web http://localhost:3000`: OWASP ZAP and Lighthouse on a running app, used by the test engineer and security auditor
+
+The test engineer also controls a real browser with Playwright, checks accessibility with axe, and uses k6 for load tests.
+
+A tool that is missing is shown as `NOT RUN`, never as a pass. Web scans work only on apps running on your own machine.
+
+### Set up SonarQube once
+
+1. Start Docker, then run `docker compose -f agency/config/sonarqube.compose.yml up -d`.
+2. Open `http://localhost:9000`, sign in with `admin` / `admin`, and choose a new password.
+3. Under My Account, Security, create a user token.
+4. Set the environment variables `SONARQUBE_URL` to `http://localhost:9000` and `SONARQUBE_TOKEN` to the token, then restart your coding tool.
+
+For SonarQube Cloud, skip steps 1 and 2, use `https://sonarcloud.io`, and also set `SONARQUBE_ORG`. The server analyses all your projects, so you need only one.
+
 ## Change the agency
 
 Edit only the files in `agency/`, then run `npm run build`. The tool folders are generated.
@@ -54,7 +81,7 @@ Edit only the files in `agency/`, then run `npm run build`. The tool folders are
 - `agency/handbook.md`: the instructions every session gets
 - `agency/protocol.md`: how every agent uses the board
 - `agency/templates/`: brief, specification, proposal and other documents
-- `agency/config/mcp.json`: external tools. GitHub is off until you enable it and sign in.
+- `agency/config/mcp.json`: external tools. GitHub and SonarQube Cloud are off until you enable them and sign in.
 
 ```
 npm install

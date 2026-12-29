@@ -22,6 +22,8 @@ test('refuses force pushes and pushes to protected branches', () => {
     'git -C app push origin main',
     'npm test && git push origin main',
     'git push --all origin',
+    'git -c a.b=c --no-pager push origin main',
+    '"C:/Program Files/Git/bin/git.exe" push origin main',
   ]) {
     assert.ok(checkCommand(command), command);
   }
@@ -34,6 +36,15 @@ test('refuses a bare push while on main', (t) => {
   assert.ok(checkCommand('git push origin HEAD', repo));
   execFileSync('git', ['switch', '-q', '-c', 'feat/x'], { cwd: repo });
   assert.equal(checkCommand('git push', repo), null);
+});
+
+test('stays fast on hostile input', () => {
+  const started = performance.now();
+  for (const text of [`git ${'-a '.repeat(50_000)}`, '.'.repeat(200_000), '.env.'.repeat(40_000)]) {
+    checkCommand(text);
+    checkCommand(`${text}!`);
+  }
+  assert.ok(performance.now() - started < 2000);
 });
 
 test('allows normal commands', () => {

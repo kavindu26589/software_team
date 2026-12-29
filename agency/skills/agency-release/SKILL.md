@@ -6,7 +6,7 @@ description: Prepare a release with checks, version, changelog, deployment steps
 # Release
 
 1. Confirm the target version and environment with the user.
-2. Check that the work is committed, that all checks pass, and that no critical or high finding is open.
+2. Check that the work is committed and all checks pass. Run `node agency/agency.mjs scan quality` and `node agency/agency.mjs scan security`; no critical or high finding may be open.
 3. Start `devops-engineer` for deployment and rollback steps, and `docs-writer` for the changelog, in parallel.
 4. Choose the version by the project's own scheme, or semantic versioning if there is none.
 5. Show the user the exact commands, their effects and the rollback plan. **Wait for approval.**

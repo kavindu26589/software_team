@@ -6,6 +6,7 @@ import { parseArgs } from 'node:util';
 import { Board } from './lib/board.mjs';
 import { renderJob } from './lib/dashboard.mjs';
 import { loadRoles } from './lib/sources.mjs';
+import { isClean, listTools, runScan } from './lib/tools.mjs';
 import { build, findStale, install } from './lib/writer.mjs';
 
 const AGENCY_DIR = dirname(fileURLToPath(import.meta.url));
@@ -23,6 +24,12 @@ Team board
   post <job> decision|note "<text>" [--by <name>]
   show [job]                        Show the board
   dashboard                         Rebuild work/dashboard.html and work/DASHBOARD.md
+
+Checks
+  tools                             Show which quality, test and security tools are ready
+  scan quality                      SonarQube analysis and quality gate
+  scan security                     Code, secrets, dependencies and configuration
+  scan web <local url>              Security, accessibility and performance of a running app
 
 Setup
   build [--force]                   Generate the files for every tool
@@ -47,6 +54,14 @@ function describeNext(tasks) {
     .join('\n');
 }
 
+function reportScan(results) {
+  for (const { name, text } of results) {
+    if (text) console.log(`--- ${name}\n${text}\n`);
+  }
+  for (const { name, result } of results) console.log(`${result.padEnd(16)} ${name}`);
+  if (!isClean(results)) process.exitCode = 1;
+}
+
 function createCommands({ by, force }) {
   const board = () => new Board(ROOT, loadRoles(AGENCY_DIR));
   return {
@@ -64,6 +79,8 @@ function createCommands({ by, force }) {
       const jobs = job ? [board().load(job)] : board().loadAll();
       console.log(jobs.map(renderJob).join('\n\n') || 'No jobs yet.');
     },
+    tools: () => console.log(listTools().join('\n')),
+    scan: async (scan, url) => reportScan(await runScan(scan, { root: ROOT, url })),
     dashboard: () => board().refresh(),
     build: () => reportBuild(build(ROOT, { force })),
     check: () => {
@@ -78,7 +95,7 @@ function createCommands({ by, force }) {
   };
 }
 
-function main() {
+async function main() {
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -94,11 +111,11 @@ function main() {
   }
   const commands = createCommands(values);
   if (!Object.hasOwn(commands, name)) throw new Error(`Unknown command "${name}"\n\n${USAGE}`);
-  commands[name](...args);
+  await commands[name](...args);
 }
 
 try {
-  main();
+  await main();
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

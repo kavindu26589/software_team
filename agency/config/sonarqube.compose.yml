@@ -1,0 +1,16 @@
+# A private SonarQube server for this machine, shared by all projects.
+# Uses the built-in database, which suits local checks but not a team server.
+name: agency-sonarqube
+services:
+  sonarqube:
+    image: sonarqube:26.12.0.136340-community
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - data:/opt/sonarqube/data
+      - extensions:/opt/sonarqube/extensions
+      - logs:/opt/sonarqube/logs
+volumes:
+  data:
+  extensions:
+  logs:

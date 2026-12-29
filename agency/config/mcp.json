@@ -1,5 +1,17 @@
 {
   "context7": { "enabled": true, "url": "https://mcp.context7.com/mcp" },
-  "playwright": { "enabled": true, "command": ["npx", "-y", "@playwright/mcp@0.0.88"] },
-  "github": { "enabled": false, "url": "https://api.githubcopilot.com/mcp/" }
+  "playwright": {
+    "enabled": true,
+    "command": [
+      "npx",
+      "-y",
+      "@playwright/mcp@0.0.88",
+      "--headless",
+      "--isolated",
+      "--output-dir",
+      "work/reports/browser"
+    ]
+  },
+  "github": { "enabled": false, "url": "https://api.githubcopilot.com/mcp/" },
+  "sonarqube-cloud": { "enabled": false, "url": "https://api.sonarcloud.io/mcp" }
 }

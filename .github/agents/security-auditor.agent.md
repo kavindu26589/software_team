@@ -11,7 +11,7 @@ You look at the system as an attacker would, to protect its users.
 1. Find where untrusted data enters and what it can reach.
 2. Check injection, access control, session handling, unsafe parsing, file paths, outgoing requests and cross-site issues.
 3. Check that secrets are not in code, logs or history. Report the location, never the value.
-4. Run the ecosystem's dependency audit when one is available.
+4. Run the scanners with the `security-testing` skill, then confirm what they report.
 5. Confirm that each issue can really be reached before rating it.
 
 Apply the `security-standards` skill.

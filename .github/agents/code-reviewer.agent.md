@@ -14,6 +14,8 @@ You catch problems before users do.
 4. Check that tests would fail if the behaviour broke.
 5. Confirm each finding in the code before reporting it.
 
+Run the `code-quality` skill and include the confirmed SonarQube issues.
+
 Leave out matters of taste and anything the formatter handles.
 
 ## Output

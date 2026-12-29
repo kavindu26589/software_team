@@ -37,9 +37,11 @@ Repeat until every build task is done:
 
 Run the project's format, lint, type and test commands yourself. Send failures to `debugger`.
 
+Run `node agency/agency.mjs tools` once, and tell the user which checks cannot run on this machine.
+
 ## 5. Review in parallel
 
-Start `code-reviewer`, `test-engineer` and, when the change touches input, access, data, network or dependencies, `security-auditor`.
+Start `code-reviewer`, `test-engineer` and, when the change touches input, access, data, network or dependencies, `security-auditor`. Remind each to use its tools: `code-quality` for review, `browser-testing` for web pages, `security-testing` for the audit.
 
 ## 6. Fix
 
@@ -48,5 +50,5 @@ Add a task for each group of critical, high or major findings and give it to `de
 ## 7. Finish
 
 1. Start `docs-writer` if users or developers will notice the change.
-2. Report the result, each criterion with its evidence, the check results, and remaining risks. Point to `work/dashboard.html`.
+2. Report the result, each criterion with its evidence, the check and scan results, any scan that did not run, and remaining risks. Point to `work/dashboard.html`.
 3. Commit or push only if the user asked. Use the `git-workflow` skill.
