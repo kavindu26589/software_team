@@ -14,13 +14,24 @@ One board per job, in `work/<job>/board.json`. The commands lock it, so agents c
 
 Run each on its own from the project folder, as `node agency/agency.mjs <command>`:
 
-- `show [job]`: tasks, workers, owned files, decisions and handoffs
+- `show [job]`: tasks, workers, owned files, messages, decisions and handoffs
 - `next <job>`: tasks that can start now
 - `start <job> <task> --by <name>`: claim a task; refused if it is taken, still waiting, or its files are in use
 - `done <job> <task> "<handoff>"`: finish, and tell the others what changed
 - `block <job> <task> "<reason>"`: stop, and explain why; `start` resumes it
-- `post <job> decision|note "<text>" --by <name>`: tell the whole team something
+- `post <job> progress "<text>" --by <name>`: say what is done and what is next
+- `ask <job> "<question>" --to <name> --by <name>`: ask a teammate who is working now, and wait up to 90 seconds for the reply
+- `inbox <job> --by <name>`: read new messages
+- `post <job> message "<text>" --to <name|all> --by <name>`: ask, answer or warn a teammate
+- `post <job> decision|note "<text>" --by <name>`: record something for the whole team
+- `serve`: live dashboard of every project, for people. It keeps running, so do not run it as part of a task.
 - `job <job> "<title>"` and `plan <job> <plan.json>`: used by the delivery manager
+
+## Good messages
+
+Say what you need or what changed, and why it matters to the reader:
+
+> The list endpoint returns amounts in cents, not dollars. Please divide by 100 before showing them.
 
 ## A good handoff
 

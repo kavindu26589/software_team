@@ -8,23 +8,33 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
-import { join } from 'node:path';
-import { renderHtml, renderMarkdown } from './dashboard.mjs';
+import { basename, join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { renderMarkdown } from './dashboard.mjs';
+import { unreadMessages } from './messages.mjs';
+import { renderPage } from './page.mjs';
 
 export const MAX_WORKERS = 6;
-export const POST_KINDS = ['decision', 'note'];
+export const POST_KINDS = ['message', 'progress', 'decision', 'note'];
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /** Everything here is rebuilt by commands; only the boards and job documents belong in Git. */
-const GIT_IGNORE = 'dashboard.html\nDASHBOARD.md\nreports/\n.lock/\n';
+const GIT_IGNORE = 'dashboard.html\nDASHBOARD.md\nprojects.json\nreports/\n.lock/\n';
 const LOCK_WAIT_MS = 15_000;
 const LOCK_STALE_MS = 30_000;
 const LOCK_RETRY_MS = 40;
+const POLL_MS = 1000;
 
 const sleep = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 function fail(message) {
   throw new Error(message);
+}
+
+/** Creates the work folder and keeps its local files out of Git. */
+export function prepareWorkDir(workDir) {
+  mkdirSync(workDir, { recursive: true });
+  writeFileSync(join(workDir, '.gitignore'), GIT_IGNORE);
 }
 
 /** Normalizes an owned path. A trailing slash means the whole folder. */
@@ -109,6 +119,7 @@ function toTask(input) {
 /** The shared team board. Each job lives in work/<job>/board.json. */
 export class Board {
   constructor(root, roles, { now = () => new Date().toISOString() } = {}) {
+    this.project = basename(root);
     this.workDir = join(root, 'work');
     this.departments = new Map(roles.map((role) => [role.name, role.department]));
     this.now = now;
@@ -169,14 +180,17 @@ export class Board {
 
   #renderDashboards() {
     const jobs = this.loadAll();
-    writeFileSync(join(this.workDir, '.gitignore'), GIT_IGNORE);
+    prepareWorkDir(this.workDir);
     const context = { departments: this.departments, updatedAt: this.now() };
     writeFileSync(join(this.workDir, 'DASHBOARD.md'), renderMarkdown(jobs, context));
-    writeFileSync(join(this.workDir, 'dashboard.html'), renderHtml(jobs, context));
+    writeFileSync(
+      join(this.workDir, 'dashboard.html'),
+      renderPage([{ project: this.project, jobs }], context),
+    );
   }
 
-  #log(state, kind, by, text, task = null) {
-    state.log.push({ at: this.now(), kind, by, task, text });
+  #log(state, kind, by, text, { task = null, to } = {}) {
+    state.log.push({ at: this.now(), kind, by, to, task, text });
   }
 
   load(job) {
@@ -249,12 +263,17 @@ export class Board {
       task.status = 'doing';
       task.worker = worker || task.role;
       task.startedAt = this.now();
-      this.#log(state, 'start', task.worker, task.title, id);
+      this.#log(state, 'start', task.worker, task.title, { task: id });
     });
   }
 
+  /** Finishing is refused while the worker has unread messages, so no question is lost. */
   finish(job, id, handoff) {
     if (!handoff) fail('Describe the handoff: what changed and what others need to know');
+    const { worker } = this.#find(this.load(job), id);
+    if (worker && unreadMessages(this.load(job), worker).length) {
+      fail(`"${id}" is not finished yet: ${worker} has unread messages`);
+    }
     this.#close(job, id, 'done', 'handoff', handoff);
   }
 
@@ -269,14 +288,58 @@ export class Board {
       if (task.status !== 'doing') fail(`"${id}" is ${task.status}, not in progress`);
       task.status = status;
       task.finishedAt = status === 'done' ? this.now() : null;
-      this.#log(state, kind, task.worker, text, id);
+      this.#log(state, kind, task.worker, text, { task: id });
     });
   }
 
-  post(job, kind, text, by) {
+  /** Posts to the whole team. A message is addressed to one worker, or to "all". */
+  post(job, kind, text, { by = 'delivery-manager', to } = {}) {
     if (!POST_KINDS.includes(kind)) fail(`Post kind must be one of: ${POST_KINDS.join(', ')}`);
     if (!text) fail('The post is empty');
-    this.#update(job, (state) => this.#log(state, kind, by || 'delivery-manager', text));
+    if (kind === 'message' && !to) fail('Say who the message is for: --to <worker name> or all');
+    if (kind !== 'message' && to) fail('Only a message can use --to');
+    this.#update(job, (state) => {
+      if (to && !this.#isTeammate(state, to)) {
+        fail(`Unknown teammate "${to}": use a worker name from the board, a role, or all`);
+      }
+      const current = state.tasks.find((task) => task.status === 'doing' && task.worker === by);
+      this.#log(state, kind, by, text, { task: current?.id, to });
+    });
+  }
+
+  #isTeammate(state, name) {
+    const role = name.replace(/-\d+$/, '');
+    return (
+      name === 'all' ||
+      this.departments.has(role) ||
+      state.tasks.some((task) => task.worker === name)
+    );
+  }
+
+  /** Returns the messages a worker has not read, and marks them as read. */
+  takeMessages(job, worker) {
+    if (!worker) fail('Say who is reading: --by <your worker name>');
+    if (!unreadMessages(this.load(job), worker).length) return [];
+    return this.#update(job, (state) => {
+      const unread = unreadMessages(state, worker);
+      state.read = { ...state.read, [worker]: state.log.length };
+      return unread;
+    });
+  }
+
+  /** Waits for messages to a worker, up to a limit. Returns an empty list when none arrive. */
+  async waitForMessages(job, worker, limitMs) {
+    const deadline = Date.now() + limitMs;
+    let messages = this.takeMessages(job, worker);
+    while (!messages.length && Date.now() < deadline) {
+      await delay(POLL_MS);
+      messages = this.takeMessages(job, worker);
+    }
+    return messages;
+  }
+
+  isWorking(job, worker) {
+    return this.load(job).tasks.some((task) => task.status === 'doing' && task.worker === worker);
   }
 
   refresh() {

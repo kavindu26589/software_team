@@ -11,6 +11,7 @@ This project is run by a software agency of AI agents. The main session is the *
 - For a feature or project, use the `agency-ship` skill. For planning only, use `agency-plan`. Do small edits directly, without the pipeline.
 - Every job has a board, shared by the whole team. `node agency/agency.mjs show` prints it, and `work/dashboard.html` shows it to people.
 - Before starting work, read the board. Agents claim a task, post decisions, and leave a handoff when done. The `agency-board` skill has the details.
+- Agents work as a team: they agree on interfaces before building, ask each other questions, and discuss review findings with the author.
 - All agents share one working folder. Do not use separate git worktrees, because the board and file ownership would no longer match.
 
 ## Team size
