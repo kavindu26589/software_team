@@ -15,6 +15,8 @@ export const MAX_WORKERS = 6;
 export const POST_KINDS = ['decision', 'note'];
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+/** Rebuilt on every update, so only the boards themselves belong in Git. */
+const GIT_IGNORE = 'dashboard.html\nDASHBOARD.md\n.lock/\n';
 const LOCK_WAIT_MS = 15_000;
 const LOCK_STALE_MS = 30_000;
 const LOCK_RETRY_MS = 40;
@@ -167,6 +169,7 @@ export class Board {
 
   #renderDashboards() {
     const jobs = this.loadAll();
+    writeFileSync(join(this.workDir, '.gitignore'), GIT_IGNORE);
     const context = { departments: this.departments, updatedAt: this.now() };
     writeFileSync(join(this.workDir, 'DASHBOARD.md'), renderMarkdown(jobs, context));
     writeFileSync(join(this.workDir, 'dashboard.html'), renderHtml(jobs, context));

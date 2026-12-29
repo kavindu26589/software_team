@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { cpSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -143,6 +143,14 @@ test('both dashboards show the work of the whole team, with text escaped', (t) =
   const text = readFileSync(join(root, 'work/DASHBOARD.md'), 'utf8');
   assert.match(text, /### Decisions/);
   assert.match(renderJob(board.load('shop')), /handoff a, dev-1: Exports add\(\)/);
+});
+
+test('rebuilt dashboards stay out of Git, but boards do not', (t) => {
+  const { root } = boardWith(t, [task('a')]);
+  const git = (...args) => spawnSync('git', args, { cwd: root }).status;
+  git('init', '-q');
+  assert.equal(git('check-ignore', '-q', 'work/dashboard.html'), 0);
+  assert.equal(git('check-ignore', '-q', 'work/shop/board.json'), 1);
 });
 
 test('separate processes can update the board at once without losing anything', async (t) => {
