@@ -1,0 +1,187 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f7f8, #15181b);
+  --card: light-dark(#fff, #1e2226);
+  --text: light-dark(#1c2126, #e6e9ec);
+  --muted: light-dark(#5b656e, #9aa5af);
+  --line: light-dark(#dde2e6, #32383e);
+  --doing: light-dark(#1d5fbf, #7db0f5);
+  --blocked: light-dark(#b3261e, #f2938c);
+  --done: light-dark(#1b7a43, #74cf98);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--text);
+  font:
+    15px / 1.5 system-ui,
+    sans-serif;
+}
+h1 {
+  font-size: 24px;
+  margin: 0;
+}
+h2 {
+  font-size: 18px;
+  margin: 32px 0 12px;
+}
+h3 {
+  font-size: 15px;
+  margin: 0;
+}
+p {
+  margin: 4px 0;
+}
+ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+li,
+td {
+  overflow-wrap: anywhere;
+}
+section,
+.card,
+.feed {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 16px;
+}
+section + section {
+  margin-top: 16px;
+}
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  margin: 16px 0;
+}
+select {
+  font: inherit;
+  max-width: 100%;
+  padding: 4px 8px;
+}
+label {
+  max-width: 100%;
+}
+progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--done);
+}
+.muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+.doing {
+  color: var(--doing);
+}
+.blocked,
+.quiet {
+  color: var(--blocked);
+}
+.done {
+  color: var(--done);
+}
+.todo {
+  color: var(--muted);
+}
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.totals strong {
+  font-size: 20px;
+}
+.cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+.feed li {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.feed li:first-child {
+  border-top: 0;
+}
+.text,
+.quote {
+  white-space: pre-wrap;
+}
+.tag {
+  display: inline-block;
+  min-width: 72px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.tag.message {
+  color: var(--doing);
+}
+.tag.blocked {
+  color: var(--blocked);
+}
+.tag.handoff {
+  color: var(--done);
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 12px 8px 0;
+  border-top: 1px solid var(--line);
+}
+th {
+  font-weight: 600;
+  color: var(--muted);
+  border: 0;
+  white-space: nowrap;
+}
+td:first-child {
+  white-space: nowrap;
+}
+a {
+  color: var(--doing);
+}
+summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+pre {
+  margin: 8px 0 0;
+  max-height: 480px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.session {
+  margin: 12px 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--line);
+}
+.tag.reply {
+  color: var(--done);
+}
+.tag.error {
+  color: var(--blocked);
+}
+.tag.instruction {
+  color: var(--doing);
+}

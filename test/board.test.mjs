@@ -132,17 +132,76 @@ test('job names cannot leave the work folder', (t) => {
 test('both dashboards show the work of the whole team, with text escaped', (t) => {
   const { root, board } = boardWith(t, [task('a', ['a.js'])]);
   board.start('shop', 'a', 'dev-1');
-  board.post('shop', 'decision', 'Use <script>alert(1)</script>', 'dev-1');
+  board.post('shop', 'decision', 'Use <script>alert(1)</script>', { by: 'dev-1' });
   board.finish('shop', 'a', 'Exports add()');
 
   const html = readFileSync(join(root, 'work/dashboard.html'), 'utf8');
   assert.match(html, /Exports add\(\)/);
-  assert.match(html, /&lt;script&gt;/);
-  assert.doesNotMatch(html, /<script>/);
+  assert.match(html, /&lt;script&gt;alert/);
+  assert.doesNotMatch(html, /<script>alert/);
 
   const text = readFileSync(join(root, 'work/DASHBOARD.md'), 'utf8');
   assert.match(text, /### Decisions/);
   assert.match(renderJob(board.load('shop')), /handoff a, dev-1: Exports add\(\)/);
+});
+
+test('messages name both sides, and posts belong to the task in progress', (t) => {
+  const { board } = boardWith(t, [task('a')]);
+  board.start('shop', 'a', 'dev-1');
+  board.post('shop', 'message', 'Which port?', { by: 'dev-1', to: 'backend-engineer-2' });
+  board.post('shop', 'progress', 'Half done', { by: 'dev-1' });
+
+  const text = renderJob(board.load('shop'));
+  assert.match(text, /message a, dev-1 to backend-engineer-2: Which port\?/);
+  assert.match(text, /### Latest from work in progress\n.*Half done/);
+  assert.throws(() => board.post('shop', 'message', 'Hello'), /who the message is for/);
+  assert.throws(
+    () => board.post('shop', 'note', 'Hello', { to: 'backend-engineer-2' }),
+    /Only a message/,
+  );
+});
+
+test('a worker cannot finish with unread messages, and reads each only once', async (t) => {
+  const { board } = boardWith(t, [task('a'), task('b')]);
+  board.start('shop', 'a', 'dev-1');
+  board.post('shop', 'message', 'Cents or dollars?', { by: 'dev-2', to: 'dev-1' });
+  board.post('shop', 'message', 'Own message', { by: 'dev-1', to: 'all' });
+  assert.match(renderJob(board.load('shop')), /### Messages not read yet\n.*Cents or dollars/);
+  assert.throws(() => board.finish('shop', 'a', 'Done'), /unread messages/);
+
+  const texts = (messages) => messages.map(({ text }) => text);
+  assert.deepEqual(texts(board.takeMessages('shop', 'dev-1')), ['Cents or dollars?']);
+  assert.deepEqual(board.takeMessages('shop', 'dev-1'), []);
+  assert.deepEqual(await board.waitForMessages('shop', 'dev-1', 0), []);
+  board.finish('shop', 'a', 'Done');
+  assert.throws(
+    () => board.post('shop', 'message', 'Hi', { by: 'dev-1', to: 'nobody' }),
+    /Unknown teammate/,
+  );
+});
+
+test('two agents can ask and answer while both are working', async (t) => {
+  const root = tempDir(t);
+  cpSync(AGENCY, join(root, 'agency'), { recursive: true });
+  const cli = (...args) => run(process.execPath, [join(root, 'agency/agency.mjs'), ...args]);
+  const board = new Board(root, ROLES);
+  board.createJob('shop', 'Shop');
+  board.addTasks('shop', [task('a'), task('b')]);
+  board.start('shop', 'a', 'dev-1');
+  board.start('shop', 'b', 'dev-2');
+
+  const question = cli('ask', 'shop', 'Cents or dollars?', '--to', 'dev-2', '--by', 'dev-1');
+  const [asked] = await board.waitForMessages('shop', 'dev-2', 10_000);
+  assert.equal(asked.text, 'Cents or dollars?');
+  board.post('shop', 'message', 'Cents', { by: 'dev-2', to: 'dev-1' });
+  assert.match((await question).stdout, /dev-2 to dev-1: Cents/);
+
+  board.post('shop', 'message', 'One more thing', { by: 'dev-2', to: 'dev-1' });
+  await assert.rejects(cli('done', 'shop', 'a', 'Done'), (error) => {
+    assert.match(error.stdout, /One more thing/);
+    return /Not finished yet/.test(error.stderr);
+  });
+  await cli('done', 'shop', 'a', 'Done');
 });
 
 test('rebuilt dashboards stay out of Git, but boards do not', (t) => {

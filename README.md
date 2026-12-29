@@ -37,7 +37,22 @@ In Claude Code you can also type `/agency-ship <request>`. OpenCode starts with 
 
 ## See who is doing what
 
-Open `work/dashboard.html` in a browser. It shows every job, task, worker, owned file, decision and handoff, and refreshes itself while agents work. Agents read the same board with `node agency/agency.mjs show`.
+Start the live dashboard from this folder and open the address it prints:
+
+```
+node agency/agency.mjs serve
+```
+
+One page covers this folder and every project you installed the agency into:
+
+- **Working now:** each active agent, its task and files, its latest update, and how long ago that was. The time turns red after 15 minutes without an update.
+- **Team conversation:** the messages, progress updates, decisions and handoffs agents write to each other. Filter by job or agent.
+- **Full transcripts:** everything each agent was told, wrote, ran and got back, for the 10 newest sessions of each project. Claude Code only. Transcripts can contain anything the agent read, so take care when sharing your screen.
+- **Jobs and departments:** every task with its status, worker and files
+
+The dashboard is read-only and can be opened only on your machine. Transcripts show reasoning only when Claude Code saves a summary of it; the model's raw reasoning is not available. If a project is missing, run `install` for it again.
+
+Each project also has `work/dashboard.html`, which shows that project alone without a server. Agents read the same board with `node agency/agency.mjs show`.
 
 The board also keeps parallel work safe:
 
