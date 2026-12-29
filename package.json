@@ -1,0 +1,20 @@
+{
+  "name": "ai-software-agency",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A software agency of AI agents, generated for five coding tools from one source.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node agency/agency.mjs build",
+    "check": "node agency/agency.mjs check",
+    "lint": "biome check agency test",
+    "format": "biome check --write agency test",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12"
+  }
+}

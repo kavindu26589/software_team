@@ -1,0 +1,5 @@
+{
+  "context7": { "enabled": true, "url": "https://mcp.context7.com/mcp" },
+  "playwright": { "enabled": true, "command": ["npx", "-y", "@playwright/mcp@0.0.88"] },
+  "github": { "enabled": false, "url": "https://api.githubcopilot.com/mcp/" }
+}

@@ -1,0 +1,25 @@
+{
+  "tasks": [
+    {
+      "id": "order-contract",
+      "title": "Define the order types and API schema",
+      "role": "backend-engineer",
+      "files": ["src/orders/types.ts"],
+      "dependsOn": []
+    },
+    {
+      "id": "order-api",
+      "title": "Build the order endpoints (AC1, AC2)",
+      "role": "backend-engineer",
+      "files": ["src/orders/api/"],
+      "dependsOn": ["order-contract"]
+    },
+    {
+      "id": "order-page",
+      "title": "Build the order page (AC3)",
+      "role": "frontend-engineer",
+      "files": ["src/pages/orders/"],
+      "dependsOn": ["order-contract"]
+    }
+  ]
+}

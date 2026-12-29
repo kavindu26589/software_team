@@ -1,0 +1,16 @@
+{
+  "agency-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ../agency/guard.mjs --json",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
